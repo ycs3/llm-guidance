@@ -40,11 +40,11 @@ def next_state(state, action, x):
             stack.append(left + right)
     elif action == "SUB":
         for stack in state[1]:
-            right, left = stack.pop(), stack.pop()
+            right, left = stack.pop(), stack.pop() # reverse polish
             stack.append(left - right)
     elif action == "MUL":
         for stack in state[1]:
-            right, left = stack.pop(), stack.pop()
+            right, left = stack.pop(), stack.pop() # reverse polish
             stack.append(left * right)
     elif action == "NEG":
         for stack in state[1]:
@@ -58,6 +58,8 @@ def next_state(state, action, x):
     else:
         assert False
     return state[0], state[1]
+
+
 
 def initialize_program(x):
     stack = [[] for _ in range(len(x))]
@@ -102,7 +104,6 @@ def get_guided_action(state, p):
         return False
 
     guided_action = None
-    #if state[0] == p[:len(state[0])]:
     if state_follows_guidance(state, p) and len(p) > len(state[0]):
         guided_action = p[len(state[0])]
     return guided_action
@@ -116,20 +117,19 @@ def compare_target(state, y, ratio=False):
         return count == len(y)
     return count / len(y)
 
-def best_of_n_sample(x, y, p, max_len=8):
+def best_of_n_sample(x, y, p, max_len=8, guidance_prob=0.8):
     state = initialize_program(x)
     #for i in range(max_len):
     while len(state[0]) < max_len:
-        action = sample_single_guidance(legal_actions(state), get_guided_action(state, p))
+        action = sample_single_guidance(legal_actions(state), get_guided_action(state, p), prob=guidance_prob)
         state = next_state(state, action, x)
         if compare_target(state, y):
             return state
     return None
 
-def best_first_search(x, y, p, max_len=8):
+def best_first_search(x, y, p, max_len=8, guidance_prob=0.8):
     min_heap = []
     state = initialize_program(x)
-    print(state)
     heapq.heappush(min_heap, (0., state))
 
     while len(min_heap) > 0:
@@ -140,7 +140,7 @@ def best_first_search(x, y, p, max_len=8):
             continue
         actions = legal_actions(state)
         guided_action = get_guided_action(state, p)
-        probs = dist_single_guidance(actions, guided_action)
+        probs = dist_single_guidance(actions, guided_action, prob=guidance_prob)
         for action in actions:
             prob = probs[actions.index(action)]
             state_ = next_state(state, action, x)
@@ -150,13 +150,35 @@ def best_first_search(x, y, p, max_len=8):
 
 if __name__ == '__main__':
     p = ["PUSH_X", "PUSH_2", "MUL", "PUSH_1", "ADD"]
-    x = [1, 3, 5]
+    x = [1, 3, 5, 7, 9]
     #y = [3, 7, 11]
     state = execute_program(p, x)
     y = program_outputs(state)
-    #print(compare_target(state, y))
+    print("program:")
+    print(p)
+    print("input:")
+    print(x)
+    print()
 
-    #state = best_of_n_sample(x, y, p)
-    state = best_first_search(x, y, p)
-    print(state)
-    print(compare_target(state, y))
+    print("[best of n]")
+    for i in range(1, 10):
+        guidance_prob = i/10.
+        count = 0
+        saved_state = None
+        for i in range(100):
+            state = best_of_n_sample(x, y, p, guidance_prob=guidance_prob)
+            if state is not None:
+                count += int(compare_target(state, y))
+                saved_state = state
+        print("guidance_prob:", guidance_prob)
+        print("best_of_n:", count, "out of 100")
+        print(saved_state)
+    print()
+
+    print("[best first search]")
+    for i in range(1, 10):
+        guidance_prob = i/10.
+        state = best_first_search(x, y, p, guidance_prob=guidance_prob)
+        print("guidance_prob:", guidance_prob)
+        print("best first search:")
+        print(state)
