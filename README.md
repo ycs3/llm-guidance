@@ -1,65 +1,30 @@
-# llm-guidance
+# When Does Search Help? Program Synthesis under Imperfect LLM Guidance
+
 ```
-program:
-['PUSH_X', 'PUSH_2', 'MUL', 'PUSH_1', 'ADD']
-input:
-[1, 3, 5, 7, 9]
+search.py - main code with best_of_n, best_first, mcts implementations
 
-[best of n]
-guidance_prob: 0.1
-best_of_n: 0 out of 100
-None
-guidance_prob: 0.2
-best_of_n: 1 out of 100
-(['PUSH_X', 'PUSH_1', 'MUL', 'PUSH_X', 'PUSH_-1', 'SUB', 'ADD'], [[3], [7], [11], [15], [19]])
-guidance_prob: 0.3
-best_of_n: 0 out of 100
-None
-guidance_prob: 0.4
-best_of_n: 2 out of 100
-(['PUSH_X', 'PUSH_2', 'MUL', 'PUSH_1', 'ADD'], [[3], [7], [11], [15], [19]])
-guidance_prob: 0.5
-best_of_n: 1 out of 100
-(['PUSH_X', 'PUSH_2', 'MUL', 'PUSH_1', 'ADD'], [[3], [7], [11], [15], [19]])
-guidance_prob: 0.6
-best_of_n: 6 out of 100
-(['PUSH_X', 'PUSH_2', 'MUL', 'PUSH_1', 'ADD'], [[3], [7], [11], [15], [19]])
-guidance_prob: 0.7
-best_of_n: 21 out of 100
-(['PUSH_X', 'PUSH_2', 'MUL', 'PUSH_1', 'ADD'], [[3], [7], [11], [15], [19]])
-guidance_prob: 0.8
-best_of_n: 29 out of 100
-(['PUSH_X', 'PUSH_2', 'MUL', 'PUSH_1', 'ADD'], [[3], [7], [11], [15], [19]])
-guidance_prob: 0.9
-best_of_n: 53 out of 100
-(['PUSH_X', 'PUSH_2', 'MUL', 'PUSH_1', 'ADD'], [[3], [7], [11], [15], [19]])
 
-[best first search]
-guidance_prob: 0.1
-best first search:
-(['PUSH_1', 'PUSH_X', 'ADD', 'PUSH_X', 'ADD'], [[3], [7], [11], [15], [19]])
-guidance_prob: 0.2
-best first search:
-(['PUSH_X', 'PUSH_2', 'MUL', 'PUSH_1', 'ADD'], [[3], [7], [11], [15], [19]])
-guidance_prob: 0.3
-best first search:
-(['PUSH_X', 'PUSH_2', 'MUL', 'PUSH_1', 'ADD'], [[3], [7], [11], [15], [19]])
-guidance_prob: 0.4
-best first search:
-(['PUSH_X', 'PUSH_2', 'MUL', 'PUSH_1', 'ADD'], [[3], [7], [11], [15], [19]])
-guidance_prob: 0.5
-best first search:
-(['PUSH_X', 'PUSH_2', 'MUL', 'PUSH_1', 'ADD'], [[3], [7], [11], [15], [19]])
-guidance_prob: 0.6
-best first search:
-(['PUSH_X', 'PUSH_2', 'MUL', 'PUSH_1', 'ADD'], [[3], [7], [11], [15], [19]])
-guidance_prob: 0.7
-best first search:
-(['PUSH_X', 'PUSH_2', 'MUL', 'PUSH_1', 'ADD'], [[3], [7], [11], [15], [19]])
-guidance_prob: 0.8
-best first search:
-(['PUSH_X', 'PUSH_2', 'MUL', 'PUSH_1', 'ADD'], [[3], [7], [11], [15], [19]])
-guidance_prob: 0.9
-best first search:
-(['PUSH_X', 'PUSH_2', 'MUL', 'PUSH_1', 'ADD'], [[3], [7], [11], [15], [19]])
+Generate datasets
+
+Usage: python3 dataset.py [n_tasks] [budget] [n_decoys]
+
+python dataset.py 300 20000 0
+python dataset.py 300 20000 1
+python dataset.py 300 20000 2
+python dataset.py 300 20000 3
+
+
+Evaluations (experiments run best_of_n, best_first, mcts at guidance 0.2, 0.5, 0.8)
+
+Usage: python evaluate.py [dataset.json] [budget] [decoy_prob]
+
+python3 evaluate.py dataset_k0.json 50000 0.9
+python3 evaluate.py dataset_k1.json 50000 0.9
+python3 evaluate.py dataset_k2.json 50000 0.9
+python3 evaluate.py dataset_k3.json 50000 0.9
+
+python3 evaluate.py dataset_k0.json 50000 0.99
+python3 evaluate.py dataset_k1.json 50000 0.99
+python3 evaluate.py dataset_k2.json 50000 0.99
+python3 evaluate.py dataset_k3.json 50000 0.99
 ```
